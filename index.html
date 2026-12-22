@@ -1416,6 +1416,33 @@
       navigator.serviceWorker.register('./sw.js');
     });
   }
-</script>
+  </script>
+  <script>
+  let wakeLock = null;
+
+  async function zapnoutDisplej() {
+    if (!('wakeLock' in navigator)) return;
+    try {
+      wakeLock = await navigator.wakeLock.request('screen');
+    } catch (err) {
+      // Může selhat např. při nízké baterii nebo na úsporném režimu
+      console.warn('Wake Lock se nepodařilo zapnout:', err);
+    }
+  }
+
+  async function vypnoutDisplej() {
+    if (wakeLock) {
+      await wakeLock.release();
+      wakeLock = null;
+    }
+  }
+
+  // Po přepnutí pryč z apky a návratu zámek obnoví (jen pokud metronom běží)
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && isRunning) {
+      zapnoutDisplej();
+    }
+  }); 
+  </script>
 </body>
 </html>
